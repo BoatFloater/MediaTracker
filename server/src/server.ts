@@ -127,6 +127,18 @@ export class Server {
       }
     });
 
+    // Express 5 makes req.query a getter that re-parses the URL on each access,
+    // which discards the type coercion done by the route validators.
+    this.#app.use((req, res, next) => {
+      Object.defineProperty(req, 'query', {
+        value: { ...req.query },
+        writable: true,
+        configurable: true,
+        enumerable: true,
+      });
+      next();
+    });
+
     this.#app.use(generatedRoutes);
     this.#app.use(errorLoggerMiddleware);
 
